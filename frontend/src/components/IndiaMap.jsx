@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { FRAME, geometryToPath, project } from "../geo.js";
+import { FRAME_H, FRAME_W, geometryToPath, project } from "../geo.js";
 import "./IndiaMap.css";
 
 // Labels sit to the right of a pin, except on these, where the right side is crowded or off the map.
@@ -46,7 +46,7 @@ export default function IndiaMap({ geo, states, onPickCity }) {
 
   return (
     <>
-      <svg className="india-svg" viewBox={`0 0 ${FRAME} ${FRAME}`} aria-hidden="true">
+      <svg className="india-svg" viewBox={`0 0 ${FRAME_W} ${FRAME_H}`} aria-hidden="true">
         {pieces.map((s) => (
           <path
             key={s.name}
@@ -68,7 +68,7 @@ export default function IndiaMap({ geo, states, onPickCity }) {
             type="button"
             ref={(el) => (pinRefs.current[p.name] = el)}
             className={["map-pin", LABEL_LEFT.has(p.name) ? "left" : "", open?.name === p.name ? "active" : ""].join(" ")}
-            style={{ left: `${(p.x / FRAME) * 100}%`, top: `${(p.y / FRAME) * 100}%` }}
+            style={{ left: `${(p.x / FRAME_W) * 100}%`, top: `${(p.y / FRAME_H) * 100}%` }}
             data-hover=""
             aria-label={`${p.name}: ${p.cities.map((c) => c.name).join(", ")}`}
             onMouseEnter={() => show(p.name)}

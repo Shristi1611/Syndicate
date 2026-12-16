@@ -1,7 +1,7 @@
 /* A tall track gives us scroll distance. The pinned screen stays put while the track moves. */
 .journey {
   position: relative;
-  height: 520vh;
+  height: 600vh;
 }
 
 .journey-still {
@@ -9,7 +9,6 @@
 }
 
 .screen {
-  --v: min(100vw, 100dvh); /* the biggest square that fits the screen */
   position: sticky;
   top: 0;
   height: 100vh;
@@ -18,25 +17,39 @@
   background: #000;
 }
 
-/* The video and the drawn map share one square, so a point on the video and the same point on the
-   map are always in the same place. The whole square is what zooms. */
+/* The stage is a 16:9 picture that always covers the screen. The videos and the drawn borders both
+   fill it, so a place on the photo and the same place on the map are always the same spot. */
 .map-stage {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--v);
-  height: var(--v);
-  margin: calc(var(--v) / -2) 0 0 calc(var(--v) / -2);
-  transform-origin: 50% 50%;
-  will-change: transform;
+  width: max(100vw, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
 }
 
-.earth {
+/* The first video is a square. It is as tall as the stage, in the middle, so the Earth keeps the
+   exact size and place it had before. */
+.intro-media {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The zoom is the full 16:9 picture. It is hidden until the first video ends. */
+.zoom-media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
+  opacity: 0;
   pointer-events: none;
   user-select: none;
 }
@@ -74,7 +87,8 @@
   font-size: 10px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(244, 242, 239, 0.5);
+  color: rgba(244, 242, 239, 0.7);
+  text-shadow: 0 0 8px #000;
   pointer-events: none;
   white-space: nowrap;
 }

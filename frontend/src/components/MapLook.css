@@ -1,0 +1,9 @@
+.outside { fill: rgba(3, 8, 20, 0.55); pointer-events: none; }
+
+.india-svg .india-outline {
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255, 196, 77, 0.8));
+}
+
+.india-svg .state.north { stroke: transparent; }

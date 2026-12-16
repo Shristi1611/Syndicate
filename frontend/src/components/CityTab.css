@@ -1,0 +1,40 @@
+.city-tab {
+  position: fixed;
+  z-index: 50;
+  width: 220px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(10, 14, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 22px));
+}
+.city-tab.below { transform: translate(-50%, 22px); }
+.city-tab img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.city-tab h3 { margin: 8px 0 2px; font-size: 18px; }
+.city-tab p { margin: 0; font-size: 12px; opacity: 0.7; }
+
+.zoom-layer { transition: transform 0.9s ease; }
+.zoom-photo { opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.zoom-photo.on { opacity: 1; }
+
+.back-india {
+  position: fixed;
+  z-index: 50;
+  top: 24px;
+  left: 24px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(10, 14, 24, 0.85);
+  color: #fff;
+  cursor: pointer;
+}

@@ -1,59 +1,36 @@
-.trip {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 32px max(24px, calc(50vw - 420px));
-  background: #070a12;
-  color: #f4f2ef;
-}
-.trip h1 {
-  margin: 16px 0;
-  font-family: var(--serif);
-  font-size: clamp(48px, 9vw, 110px);
-  font-weight: 400;
-}
+.trip { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overscroll-behavior: contain;
+  padding: 24px max(24px, calc(50vw - 460px)); background: #070a12; color: #f4f2ef; }
+.trip h1 { margin: 8px 0 16px; font-family: var(--serif); font-size: clamp(44px, 7vw, 88px); font-weight: 400; }
 .trip-back { opacity: 0.7; }
 
-.trip-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: end;
-  margin-bottom: 14px;
-}
+.trip-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 14px; }
 .trip-form label { display: grid; gap: 4px; font-size: 12px; opacity: 0.8; }
-.trip-form input,
-.trip-form select {
-  width: 140px;
-  padding: 9px;
-  border-radius: 8px;
-  border: 1px solid #333c52;
-  background: #111726;
-  color: #fff;
-  color-scheme: dark;
-}
-.trip-form button {
-  padding: 11px 22px;
-  border-radius: 999px;
-  background: #f5c451;
-  color: #111;
-}
-.trip-form button.chip {
-  padding: 7px 14px;
-  background: #111726;
-  color: #f4f2ef;
-  border: 1px solid #333c52;
-}
+.trip-form input, .trip-form select { width: 140px; padding: 9px; border-radius: 8px;
+  border: 1px solid #333c52; background: #111726; color: #fff; color-scheme: dark; }
+.trip-form button { padding: 11px 22px; border-radius: 999px; background: #f5c451; color: #111; }
+.trip-form button.chip { padding: 7px 14px; background: #111726; color: #f4f2ef; border: 1px solid #333c52; }
 .trip-form button.chip.on { background: #f5c451; color: #111; }
 
-.trip-saved { font-size: 16px; }
-.trip-saved strong { margin-left: 10px; font-size: 38px; color: #f5c451; }
+.note { padding: 10px 14px; border-left: 3px solid #f5c451; background: #111726; }
 .trip-error { color: #ff8a80; }
+.item { text-align: center; opacity: 0.7; }
 
-.round p { max-width: 70%; padding: 10px 14px; border-radius: 14px; }
-.round .you { background: #1d3a5f; }
-.round .them { margin-left: auto; background: #2a2f3d; }
-.deal { color: #8fe3a5; }
+.stage { display: grid; grid-template-columns: 1fr 240px 1fr; gap: 16px; min-height: 190px; }
+.side { padding: 16px; border-radius: 18px; }
+.side.you { background: #142744; }
+.side.them { background: #1d2230; }
+.side h3 { margin: 0 0 8px; font-size: 13px; opacity: 0.6; }
+.side p { font-size: 18px; animation: pop 0.35s ease; }
+.middle { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.middle strong { font-size: 44px; color: #f5c451; }
+.stamp { margin-top: 8px; padding: 4px 16px; border: 3px solid #8fe3a5; border-radius: 8px;
+  color: #8fe3a5; font-size: 24px; font-weight: 800; transform: rotate(-8deg); animation: stamp 0.3s ease; }
+
+.deals { list-style: none; padding: 0; }
+.deals li { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid #222a3d; }
+.deals li span:nth-child(2) { color: #8fe3a5; }
 .trip-total { font-size: 22px; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } }
+@keyframes stamp { from { opacity: 0; transform: scale(2) rotate(-8deg); } }

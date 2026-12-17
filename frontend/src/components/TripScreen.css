@@ -1,0 +1,59 @@
+.trip {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 32px max(24px, calc(50vw - 420px));
+  background: #070a12;
+  color: #f4f2ef;
+}
+.trip h1 {
+  margin: 16px 0;
+  font-family: var(--serif);
+  font-size: clamp(48px, 9vw, 110px);
+  font-weight: 400;
+}
+.trip-back { opacity: 0.7; }
+
+.trip-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+.trip-form label { display: grid; gap: 4px; font-size: 12px; opacity: 0.8; }
+.trip-form input,
+.trip-form select {
+  width: 140px;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid #333c52;
+  background: #111726;
+  color: #fff;
+  color-scheme: dark;
+}
+.trip-form button {
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: #f5c451;
+  color: #111;
+}
+.trip-form button.chip {
+  padding: 7px 14px;
+  background: #111726;
+  color: #f4f2ef;
+  border: 1px solid #333c52;
+}
+.trip-form button.chip.on { background: #f5c451; color: #111; }
+
+.trip-saved { font-size: 16px; }
+.trip-saved strong { margin-left: 10px; font-size: 38px; color: #f5c451; }
+.trip-error { color: #ff8a80; }
+
+.round p { max-width: 70%; padding: 10px 14px; border-radius: 14px; }
+.round .you { background: #1d3a5f; }
+.round .them { margin-left: auto; background: #2a2f3d; }
+.deal { color: #8fe3a5; }
+.trip-total { font-size: 22px; }

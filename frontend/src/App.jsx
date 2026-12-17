@@ -1,22 +1,20 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import Cursor from "./components/Cursor.jsx";
 import Hero from "./components/Hero.jsx";
 import Splash from "./components/Splash.jsx";
+import TripScreen from "./components/TripScreen.jsx";
 import "./App.css";
 
 export default function App() {
   const [data, setData] = useState(null);
-
-  // Stable function, so the hero is not rebuilt on every render.
-  const pickCity = useCallback((city) => {
-    console.log("Picked", city.name, "in", city.state); // the next step zooms into the city from here
-  }, []);
+  const [city, setCity] = useState(null);
 
   return (
     <>
       <Cursor />
-      {data ? <Hero states={data.states} onPickCity={pickCity} /> : <Splash onDone={setData} />}
+      {data ? <Hero states={data.states} onPickCity={setCity} /> : <Splash onDone={setData} />}
+      {city && <TripScreen city={city} onClose={() => setCity(null)} />}
     </>
   );
 }

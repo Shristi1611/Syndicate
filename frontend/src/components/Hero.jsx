@@ -185,7 +185,7 @@ export default function Hero({ states = [], onPickCity }) {
         </div>
 
         <div className="hint" ref={hintRef}>
-          Hover a state to see its cities
+        
         </div>
       </div>
     </div>

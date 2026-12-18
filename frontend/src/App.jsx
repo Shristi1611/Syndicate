@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-import Cursor from "./components/Cursor.jsx";
 import Hero from "./components/Hero.jsx";
 import MarketSwitch from "./components/MarketSwitch.jsx";
 import Splash from "./components/Splash.jsx";
@@ -13,7 +12,6 @@ export default function App() {
 
   return (
     <>
-      <Cursor />
       {data ? <Hero states={data.states} onPickCity={setCity} /> : <Splash onDone={setData} />}
       {city && <TripScreen city={city} onClose={() => setCity(null)} />}
       {city && <MarketSwitch city={city.name} />}

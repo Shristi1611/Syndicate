@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { API } from "../api.js";
 import BookPanel from "./BookPanel.jsx";
 import ChatBox from "./ChatBox.jsx";
+import HotelPicker from "./HotelPicker.jsx";
 import "./TripScreen.css";
 
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -31,7 +32,7 @@ function useCountUp(target) {
 export default function TripScreen({ city, onClose }) {
   const [form, setForm] = useState({
     origin: "", start_date: "", nights: 3, travellers: 2,
-    budget_total: 50000, stairs_free: false, interests: [],
+    budget_total: 50000, stairs_free: false, interests: [], hotel_id: null,
   });
   const [started, setStarted] = useState(false);
   const [plan, setPlan] = useState(null);
@@ -68,6 +69,7 @@ export default function TripScreen({ city, onClose }) {
 
   function fillFromChat(p) {
     setForm((f) => ({
+      ...f,
       origin: p.origin && p.origin !== city.name ? p.origin : f.origin,
       start_date: p.start_date || f.start_date,
       nights: p.nights || f.nights,
@@ -120,7 +122,10 @@ export default function TripScreen({ city, onClose }) {
         body: JSON.stringify({ profile }),
         signal: control.current.signal,
       });
-      if (!res.ok) throw new Error("Please check your trip details.");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(typeof body.detail === "string" ? body.detail : "Please check your trip details.");
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -181,6 +186,7 @@ export default function TripScreen({ city, onClose }) {
             {INTERESTS.map((tag) => chip(tag, form.interests.includes(tag), () => toggle(tag)))}
             {chip("step-free", form.stairs_free, () => set("stairs_free", !form.stairs_free))}
           </div>
+          <HotelPicker city={city.name} value={form.hotel_id} onChange={(id) => set("hotel_id", id)} />
           <div className="trip-form">
             <button type="button" data-hover="" onClick={start}>Negotiate my trip</button>
           </div>

@@ -3,7 +3,7 @@
 .book button.plain { background: transparent; color: #f4f2ef; border: 1px solid #333c52; }
 .book-error { color: #ff8a80; }
 
-.ticket { max-width: 520px; margin: 20px auto 100px; padding: 24px 28px; border-radius: 18px;
+.ticket { max-width: 520px; margin: 20px auto 40px; padding: 24px 28px; border-radius: 18px;
   background: #f4efe2; color: #1a1a1a; animation: rise 0.5s ease; }
 .ticket h2 { margin: 4px 0; font-family: var(--serif); font-size: 48px; font-weight: 400; }
 .ticket-id { letter-spacing: 0.2em; }
@@ -12,5 +12,18 @@
 .ticket-total { font-size: 22px; font-weight: 700; }
 .ticket-saved { display: inline-block; padding: 4px 14px; border: 3px solid #1f8a4c; border-radius: 8px;
   color: #1f8a4c; font-weight: 800; transform: rotate(-5deg); }
+
+.after { max-width: 640px; margin: 0 auto 120px; }
+.after h3 { margin: 28px 0 10px; }
+.after-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.after button { padding: 10px 20px; border-radius: 999px; background: #f5c451; color: #111; }
+.after label { display: grid; gap: 4px; font-size: 12px; }
+.after input { width: 110px; padding: 9px; border-radius: 8px; border: 1px solid #333c52;
+  background: #111726; color: #fff; }
+.after-box { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #111726; }
+.option { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 0; border-bottom: 1px solid #222a3d; }
+.option small { display: block; opacity: 0.7; }
+.after-done { color: #8fe3a5; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } }

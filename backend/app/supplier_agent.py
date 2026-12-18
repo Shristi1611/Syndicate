@@ -85,9 +85,9 @@ def supplier_respond(
             + ". Make a corrected offer."
         )
 
-    # The model kept breaking the rules: fall back to a safe list-price offer.
+    # The model kept breaking the rules, or ran out of rounds: fall back to a safe offer.
     return {
-        "message": "I can offer you our standard rate for this one.",
+        "message": "That is as low as I can go. My earlier offer stands.",
         "price": listed,
         "perks": [],
         "fallback": True,

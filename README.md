@@ -1,6 +1,6 @@
 # Syndicate
 
-**Autonomous agents that negotiate your trip.**
+**A network of agents that negotiates your trip.**
 
 Most travel assistants search a catalogue and show you a list. Syndicate sends an
 agent to bargain for you.
@@ -21,6 +21,22 @@ options with their cost, and nothing changes until the traveller approves one.
 
 Built for the TBO Hackathon, Virtual Travel Agent track.
 
+## The experience
+
+1. **Scroll story.** Scroll and the Earth turns to India, then the camera dives in.
+   State borders and pins appear on the real terrain.
+2. **Pick a place.** Hover a state for its name, click to fly into it, then hover a
+   city for a photo tab and click to pick it.
+3. **Tell the agent about your trip** by chat, by a traveller card (solo, couple,
+   family, old age, children) or with the form. Choose a hotel or let the agent choose.
+4. **Watch the negotiation.** A split screen shows your agent and the seller, bargaining
+   round by round, with a live savings counter and a DEAL! stamp.
+5. **Book in two steps.** Price check first, then an explicit confirm. You get a ticket.
+6. **When things go wrong.** Flight cancelled, heavy rain or hotel overbooked: the agent
+   shows options with costs and waits for your approval. Cancelling shows the refund first.
+7. **Demo controls.** A Quiet / Normal / Busy switch makes a city's prices and
+   availability move. A badge shows whether the live AI or the offline practice mode is running.
+
 ## How it works
 
 ```
@@ -30,7 +46,7 @@ Built for the TBO Hackathon, Virtual Travel Agent track.
  Profile (code decides what to ask next; the model only extracts details)
       |
       v
- Planner (code) -- picks hotel, transfer, activities that fit needs and budget
+ Planner (code) -- picks hotel, flights, transfer, activities that fit needs and budget
       |
       v
  Negotiation engine -----> Traveller agent  <---- rounds ---->  Supplier agents
@@ -57,34 +73,34 @@ Design rules:
   each need an explicit confirmation step.
 - **Safe to retry.** Confirming a quote, cancelling a booking or applying a
   disruption option twice never double-charges or double-books.
-- **Know when a human must decide.** Changes the system cannot do safely (for
-  example moving a stay that already has extra nights) are refused with a message
-  to hand over to a human agent.
+- **Hidden terms stay hidden.** Floor prices and supplier terms never leave the server.
+- **Reproducible simulation.** The data generators use a fixed seed.
+- **Know when a human must decide.** Changes the system cannot do safely are refused
+  with a message to hand over to a human agent.
 
 ## What works today
 
 - Conversation that turns free text into a structured trip profile
-- Rule-based planner (stairs-free filter, interests, budget fit)
+- Rule-based planner (step-free filter, interests, budget fit, optional flights, seasonal prices)
 - Supplier agents with personalities and hidden terms, guarded by the Rules Guard
 - Live negotiation of a whole trip, streamed round by round (Server-Sent Events)
-- Two-step booking: quote, then confirm, with price and stock validation
-- Vouchers and booking retrieval, stored in SQLite
+- Simulated market: other travellers fill rooms, and prices follow demand
+- Two-step booking with price and stock validation, vouchers, SQLite storage
 - Two-step cancellation with per-supplier refund windows
-- Disruption proposals for overbooked hotel, heavy rain and cancelled flight, and
-  applying a chosen option
-- Free mock model for testing, so the whole backend runs with no API calls
-- Automated tests for the booking, cancellation and disruption flows
-- React frontend with a chat and live trip profile (placeholder UI, redesign in progress)
+- Disruptions (overbooked hotel, heavy rain, cancelled flight) with negotiated options
+- Reply cache and offline fallback, so a slow or rate-limited model never freezes the demo
+- Free mock model for development, so the whole backend runs with no API calls
+- Automated tests for the backend
+- React frontend: scroll story, India map, city tabs, trip screen, chat, traveller cards,
+  hotel picker, split-screen negotiation, booking ticket and after-booking panel
 
-## In progress
+## Known gaps
 
-- HTTP endpoints for disruption propose and apply
-- Live split-screen negotiation view with a savings counter
-- Clickable trip map: swap a hotel, add a day or change the route and re-negotiate
-- Persona switcher (honeymoon couple, family with a grandmother, solo backpacker)
-- Surprise-event buttons on the live screen
-- Cached fallback so a slow or rate-limited model never freezes the demo
-- Stretch: crowd mode, where each judge plays a traveller and a leaderboard ranks deals
+- The frontend is a desktop experience. The mobile layout is not built yet.
+- Hotel swaps proposed after an overbooking use total stock, not per-date availability.
+- The Earth is a pre-rendered video, not a rotatable live globe.
+- Mock mode is only a stand-in: its sellers concede on a fixed schedule, so its savings
+  are optimistic and every seller sounds the same.
 
 ## Project structure
 
@@ -92,25 +108,30 @@ Design rules:
 syndicate/
   backend/
     app/
-      main.py          API endpoints (FastAPI)
-      config.py        Settings read from .env
-      llm.py           Provider-agnostic model wrapper (Gemini, Claude, mock)
-      inventory.py     Loads the seed data, hidden floor prices
-      guard.py         Rules Guard: validates every offer in code
+      main.py            API endpoints (FastAPI)
+      config.py          Settings read from .env
+      llm.py             Provider-agnostic model wrapper (Gemini, Claude, mock) and cache
+      mock_llm.py        Free offline stand-in model
+      inventory.py       Loads the seed data, hidden floor prices
+      guard.py           Rules Guard: validates every offer in code
       supplier_agent.py  Supplier agent, guarded and retried
-      negotiation.py   Traveller-side negotiation loop (streams events)
-      profile.py       Trip profile model and missing-field logic
-      chat.py          Turns a message into profile updates
-      planner.py       Picks hotel, transfer and activities
-      trip.py          Negotiates a whole plan and totals the savings
-      bookings.py      Quote, confirm, voucher, stock (SQLite)
-      postbooking.py   Cancel preview and confirm
-      disruptions.py   Disruption proposals and applying an option
-    tests/             Automated tests
+      negotiation.py     Traveller-side negotiation loop (streams events)
+      profile.py         Trip profile model and missing-field logic
+      chat.py            Turns a message into profile updates
+      planner.py         Picks hotel, flights, transfer and activities
+      trip.py            Negotiates a whole plan and totals the savings
+      bookings.py        Quote, confirm, voucher, stock (SQLite)
+      postbooking.py     Cancel preview and confirm
+      disruptions.py     Disruption proposals and applying an option
+      seasons.py, market.py   Seasonal prices and the simulated market
+      personas.py, states.py  Traveller presets, and each city's state
+    tests/               Automated tests
     requirements.txt
-  frontend/            React app (Vite)
-  data/                Seed data: suppliers, hotels, activities
-  docs/                Planning documents
+  frontend/              React app (Vite)
+    src/components/      Hero (scroll story), IndiaMap, TripScreen, ChatBox,
+                         HotelPicker, BookPanel, AfterBooking, MarketSwitch, ModeBadge
+  data/                  Synthetic seed data: suppliers, hotels, activities, flights
+  docs/                  Planning documents
 ```
 
 ## Setup
@@ -127,6 +148,7 @@ LLM_PROVIDER=mock
 LLM_API_KEY=
 LLM_FAST_MODEL=
 LLM_STRONG_MODEL=
+MARKET_ENABLED=false
 ```
 
 `LLM_PROVIDER` can be:
@@ -136,7 +158,10 @@ LLM_STRONG_MODEL=
 - `claude`: needs `LLM_API_KEY` and model names.
 
 Switching provider is a config change, not a code change. Model names change often,
-so check your provider's current list.
+so check your provider's current list. Restart the backend after changing `.env`.
+
+`MARKET_ENABLED=true` turns on the simulated market. It only affects trips that have a
+start date, and it is what the Quiet / Normal / Busy switch controls.
 
 ### 2. Run the backend
 
@@ -165,25 +190,27 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173 (the backend only allows ports 5173 and 3000).
 
 ### 4. Run the tests
 
 From the `backend` folder with the virtual environment active:
 
 ```
-python -m pytest -v
+python -m pytest -q
 ```
 
-Tests use a temporary database and force mock mode, so they never touch your real
-bookings or your model quota.
+Tests use a small fixed copy of the data and a temporary database, and force mock
+mode with the market off, so they never touch your real bookings or your model quota.
 
 ## API overview
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/health` | Server status |
-| GET | `/items` | Public catalogue (never exposes floor prices) |
+| GET | `/health` | Server status and how replies were produced |
+| GET | `/items`, `/hotels`, `/destinations`, `/states` | Public catalogue (never exposes floor prices) |
+| GET | `/seasons/{destination}`, `/availability/{hotel_id}` | Seasonal prices and free rooms |
+| GET | `/personas` | Ready-made travellers |
 | POST | `/chat` | One conversation turn; returns the updated profile and next question |
 | POST | `/plan` | Plan a trip at list prices (no model calls) |
 | POST | `/trip` | Plan and negotiate every item, return the savings |
@@ -194,27 +221,67 @@ bookings or your model quota.
 | GET | `/bookings/{id}` | Booking confirmation and voucher |
 | POST | `/bookings/{id}/cancel/preview` | Show the refund; changes nothing |
 | POST | `/bookings/{id}/cancel/confirm` | Traveller approval: cancel |
+| POST | `/bookings/{id}/disruption` | Propose options for a disruption; changes nothing |
+| POST | `/bookings/{id}/disruption/apply` | Traveller approval: apply one option |
+| GET | `/market` | Current simulated market |
+| POST | `/market/shock`, `/market/reset` | Make a city busy or quiet, or clear it |
 
 ## Assumptions
 
-- **All data is synthetic.** Hotels, activities and suppliers are in `data/`. No real
-  customer data and no real payment systems are used.
+- **All data is synthetic.** Hotels, activities, flights and suppliers are in `data/`.
+  No real customer data and no real payment systems are used. Hotel and supplier names
+  are fictional.
 - **Suppliers are simulated agents**, not real partners. The seed data is shaped like
   a plausible supplier API so it can be swapped for a real one.
-- **Availability is total stock**, with no per-date calendar yet.
-- **Travel dates are simulated.** Cancellation and disruption demos take a
-  `days_before_trip` input instead of real dates.
-- **The mock model is only a stand-in.** It concedes on a fixed schedule, so its
-  savings are optimistic. Real model runs give different numbers.
+- **Flights** run from three hubs (Delhi, Mumbai, Kolkata). Where no flight exists, the
+  plan says so and suggests road or rail.
 - **Prices are in Indian rupees.** One room sleeps up to three people.
 
 ## Security notes
 
 - Secrets live in `.env`, which is never committed.
-- The public catalogue never exposes floor prices or supplier terms.
+- The public catalogue never exposes floor prices or supplier terms (tests check this).
 - Booking re-validates every price against the Rules Guard on the server, so a
   tampered price is rejected.
 - Every API input is validated, and bad input returns a clear 4xx error.
+
+## AI tools used
+
+- **Models inside the product:** the supplier and traveller agents and the chat's detail
+  extraction use a configurable model (Gemini, Claude, or the free offline mock). Rules,
+  prices, refunds and totals are always decided by code, not by a model.
+
+## Credits and licences
+
+**Imagery**
+
+- Earth video frames were rendered from NASA Blue Marble images (NASA Earth Observatory).
+  Sharper textures came from the example images of the open source three-globe project
+  (code MIT; images are NASA Blue Marble and city lights).
+  *To confirm before publishing: the exact terms for those image files.*
+- India map: Natural Earth (public domain), country outline from its India
+  point-of-view file and states from its admin-1 file. **This is not an official map.**
+  Please compare the borders with a Survey of India map before relying on it.
+- City photos: Wikimedia Commons. Each photo's author and licence are listed in
+  `frontend/public/cities/credits.txt`. Most are CC BY-SA, which requires attribution.
+
+**Fonts** (SIL Open Font Licence 1.1, via Fontsource): Inter, Playfair Display, Anton.
+
+**Libraries**
+
+| Library | Licence |
+|---|---|
+| React, React DOM | MIT |
+| Vite | MIT |
+| FastAPI | MIT |
+| Uvicorn | BSD-3-Clause |
+| Pydantic, pydantic-settings | MIT |
+| python-dotenv | BSD-3-Clause |
+| google-genai | Apache-2.0 |
+| anthropic (Python SDK) | MIT |
+| pytest | MIT |
+| httpx | BSD-3-Clause |
+| Shapely (used only by the map build script) | BSD-3-Clause |
 
 ## Built for
 

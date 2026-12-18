@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { API } from "../api.js";
+import AfterBooking from "./AfterBooking.jsx";
 import "./BookPanel.css";
 
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -38,21 +39,24 @@ export default function BookPanel({ trip, city }) {
 
   if (booking) {
     return (
-      <div className="ticket">
-        <small>Booking confirmed</small>
-        <h2>{city}</h2>
-        <p className="ticket-id">{booking.booking_id}</p>
-        <ul>
-          {booking.voucher.items.map((item) => (
-            <li key={item.name}>
-              <span>{item.name}</span>
-              <span>{rupees(item.final_total)}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="ticket-total">Total {rupees(booking.total)}</p>
-        <span className="ticket-saved">You saved {rupees(trip.saved)}</span>
-      </div>
+      <>
+        <div className="ticket">
+          <small>Booking confirmed</small>
+          <h2>{city}</h2>
+          <p className="ticket-id">{booking.booking_id}</p>
+          <ul>
+            {booking.voucher.items.map((item) => (
+              <li key={item.name}>
+                <span>{item.name}</span>
+                <span>{rupees(item.final_total)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="ticket-total">Total {rupees(booking.total)}</p>
+          <span className="ticket-saved">You saved {rupees(trip.saved)}</span>
+        </div>
+        <AfterBooking bookingId={booking.booking_id} />
+      </>
     );
   }
 

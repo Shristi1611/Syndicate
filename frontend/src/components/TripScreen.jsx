@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { API } from "../api.js";
 import BookPanel from "./BookPanel.jsx";
+import ChatBox from "./ChatBox.jsx";
 import "./TripScreen.css";
 
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -52,6 +53,30 @@ export default function TripScreen({ city, onClose }) {
     set("interests", form.interests.includes(tag)
       ? form.interests.filter((t) => t !== tag)
       : [...form.interests, tag]);
+
+  // What the chat reads and fills in.
+  const chatProfile = () => ({
+    destination: city.name,
+    origin: form.origin || null,
+    start_date: form.start_date || null,
+    nights: form.nights,
+    travellers: form.travellers,
+    budget_total: form.budget_total,
+    stairs_free: form.stairs_free,
+    interests: form.interests,
+  });
+
+  function fillFromChat(p) {
+    setForm((f) => ({
+      origin: p.origin && p.origin !== city.name ? p.origin : f.origin,
+      start_date: p.start_date || f.start_date,
+      nights: p.nights || f.nights,
+      travellers: p.travellers || f.travellers,
+      budget_total: p.budget_total || f.budget_total,
+      stairs_free: p.stairs_free || f.stairs_free,
+      interests: p.interests || f.interests,
+    }));
+  }
 
   function reset() {
     control.current?.abort();
@@ -134,6 +159,7 @@ export default function TripScreen({ city, onClose }) {
 
       {!started ? (
         <>
+          <ChatBox city={city.name} getProfile={chatProfile} onProfile={fillFromChat} />
           <div className="trip-form">
             <label>
               Flying from

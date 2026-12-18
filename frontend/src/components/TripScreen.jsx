@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API } from "../api.js";
+import BookPanel from "./BookPanel.jsx";
 import "./TripScreen.css";
 
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -199,10 +200,13 @@ export default function TripScreen({ city, onClose }) {
           </ul>
 
           {trip && (
-            <p className="trip-total">
-              Total {rupees(trip.final_total)} instead of {rupees(trip.list_total)}
-              {trip.within_budget ? "" : " (over your budget)"}
-            </p>
+            <>
+              <p className="trip-total">
+                Total {rupees(trip.final_total)} instead of {rupees(trip.list_total)}
+                {trip.within_budget ? "" : " (over your budget)"}
+              </p>
+              <BookPanel trip={trip} city={city.name} />
+            </>
           )}
         </>
       )}

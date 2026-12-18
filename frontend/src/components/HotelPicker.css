@@ -1,0 +1,7 @@
+.hotels { margin: 6px 0 18px; }
+.hotels h4 { margin: 0 0 8px; font-size: 12px; font-weight: 500; opacity: 0.8; }
+.hotel-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.hotel { flex: 0 0 auto; display: grid; gap: 2px; min-width: 190px; padding: 10px 14px; border-radius: 14px;
+  text-align: left; background: #111726; color: #f4f2ef; border: 1px solid #333c52; }
+.hotel small { opacity: 0.65; }
+.hotel.on { border-color: #f5c451; background: #1b2236; }

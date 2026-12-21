@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { FRAME_H, FRAME_W, geometryToPath, project } from "../geo.js";
 import "./IndiaMap.css";
 import "./CityTab.css";
 import "./MapLook.css";
+import "./ZoomHud.css";
 
 // Where each city sits: [longitude, latitude]
 const SPOTS = {
@@ -14,27 +15,38 @@ const SPOTS = {
   Darjeeling: [88.26, 27.04], Kerala: [76.27, 9.93], Andaman: [92.73, 11.62], Meghalaya: [91.88, 25.58],
 };
 
-const BADGE_STYLE = {
-  position: "fixed",
-  zIndex: 50,
-  bottom: 24,
-  left: "50%",
-  transform: "translateX(-50%)",
-  padding: "10px 20px",
-  borderRadius: 999,
-  background: "#f5c451",
-  color: "#111",
-  fontWeight: 600,
-};
+const DIVE_K = 6; // how close the camera gets when you pick a city
+const PICK_DELAY_MS = 150; // how soon the trip journey starts after you click a city. Smaller is quicker.
+const KM_PER_FRAME_PX = 6371 / 1595.31; // the Earth's radius in km over its radius in picture pixels
+const SCALE_STEPS = [10, 25, 50, 100, 200, 500];
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 const photoFor = (name) => `/cities/${name.toLowerCase()}.jpg`;
 const isNorth = (s) => s.kind === "extra" || s.name === "Ladakh" || s.name === "Jammu and Kashmir";
 
-function classFor(shape, active) {
+// Thin latitude and longitude lines, drawn once.
+const GRID = (() => {
+  const line = (points) => points.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("");
+  const out = [];
+  for (let lon = 60; lon <= 104; lon += 4) {
+    const pts = [];
+    for (let lat = 0; lat <= 40; lat += 2) pts.push(project(lon, lat));
+    out.push(line(pts));
+  }
+  for (let lat = 0; lat <= 40; lat += 4) {
+    const pts = [];
+    for (let lon = 60; lon <= 104; lon += 2) pts.push(project(lon, lat));
+    out.push(line(pts));
+  }
+  return out.join(" ");
+})();
+
+function classFor(shape, hovered, zoomed) {
   const names = ["state"];
   if (shape.ours) names.push("ours");
-  if (shape.ours && active === shape.ours) names.push("hot");
+  if (!zoomed && shape.ours && hovered === shape.ours) names.push("hot");
+  if (zoomed && shape.ours === zoomed) names.push("chosen");
+  if (zoomed && shape.ours !== zoomed) names.push("dim");
   if (isNorth(shape)) names.push("north");
   return names.join(" ");
 }
@@ -61,10 +73,24 @@ function viewFor(features, name) {
   };
 }
 
+// The zoom that centres one place.
+function viewForPoint(lon, lat, k) {
+  const p = project(lon, lat);
+  return {
+    k,
+    x: clamp(FRAME_W / 2 - p.x * k, FRAME_W * (1 - k), 0),
+    y: clamp(FRAME_H / 2 - p.y * k, FRAME_H * (1 - k), 0),
+  };
+}
+
 export default function IndiaMap({ geo, states, onPickCity }) {
   const [zoomed, setZoomed] = useState(null); // state name, or null for all of India
-  const [tip, setTip] = useState(null); // the hover tab
+  const [focus, setFocus] = useState(null); // city name while the camera dives in
+  const [tip, setTip] = useState(null); // what is under the pointer: a city or a state, and where
   const [picked, setPicked] = useState(null);
+  const timers = useRef([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const shapes = useMemo(
     () =>
@@ -79,21 +105,23 @@ export default function IndiaMap({ geo, states, onPickCity }) {
   const outline = shapes.find((s) => s.kind === "outline");
   const pieces = shapes.filter((s) => s.kind !== "outline");
 
-  const view = useMemo(
-    () => (zoomed ? viewFor(geo.features, zoomed) : { k: 1, x: 0, y: 0 }),
-    [geo, zoomed],
-  );
+  const view = useMemo(() => {
+    if (focus && SPOTS[focus]) return viewForPoint(...SPOTS[focus], DIVE_K);
+    if (zoomed) return viewFor(geo.features, zoomed);
+    return { k: 1, x: 0, y: 0 };
+  }, [geo, zoomed, focus]);
 
   // Scrolling goes back to all of India.
   useEffect(() => {
     if (!zoomed) return undefined;
     const back = () => {
+      if (focus) return;
       setZoomed(null);
       setTip(null);
     };
     window.addEventListener("scroll", back, { passive: true });
     return () => window.removeEventListener("scroll", back);
-  }, [zoomed]);
+  }, [zoomed, focus]);
 
   const place = (lon, lat) => {
     const p = project(lon, lat);
@@ -104,22 +132,22 @@ export default function IndiaMap({ geo, states, onPickCity }) {
   };
 
   function zoomTo(name) {
+    if (focus) return;
     setZoomed(name);
     setTip(null);
   }
 
-  function showState(name, x, y) {
-    setTip({ state: name, x, y });
-  }
-
-  function showCity(city, el) {
-    const box = el.getBoundingClientRect();
-    setTip({ city, x: box.left + box.width / 2, y: box.top + box.height / 2 });
-  }
-
-  function pick(city) {
+  // Picking a city: the camera starts diving, and the journey to the trip screen begins at once.
+  function dive(city) {
+    if (focus) return;
     setPicked(city.name);
-    onPickCity?.({ ...city, state: zoomed });
+    setFocus(city.name);
+    setTip(null);
+    const from = zoomed;
+    timers.current.push(
+      setTimeout(() => onPickCity?.({ ...city, state: from }), PICK_DELAY_MS),
+      setTimeout(() => setFocus(null), 2200),
+    );
   }
 
   const centre = (el) => {
@@ -127,9 +155,31 @@ export default function IndiaMap({ geo, states, onPickCity }) {
     return [box.left + box.width / 2, box.top + box.height / 2];
   };
 
-  const cities = zoomed
-    ? (states.find((s) => s.name === zoomed)?.cities || []).filter((c) => SPOTS[c.name])
-    : [];
+  const showCity = (city, el) => setTip({ city, x: centre(el)[0], y: centre(el)[1] });
+  const showState = (name, x, y) => setTip({ state: name, x, y });
+
+  const stateData = zoomed ? states.find((s) => s.name === zoomed) : null;
+  const cities = stateData ? stateData.cities.filter((c) => SPOTS[c.name]) : [];
+  const hoveredState = tip?.state || null;
+  const hoveredData = hoveredState ? states.find((s) => s.name === hoveredState) : null;
+
+  // The card under the pointer: a city, or a state shown with the photo of its first city.
+  const card = tip?.city
+    ? { photo: tip.city.name, title: tip.city.name, note: "Click to travel there" }
+    : hoveredData
+      ? {
+          photo: hoveredData.cities[0]?.name,
+          title: hoveredData.name,
+          note:
+            (hoveredData.cities.length === 1 ? "1 destination" : `${hoveredData.cities.length} destinations`) +
+            " · click to explore",
+        }
+      : null;
+
+  // A scale bar that matches the zoom (approximate).
+  const stagePx = Math.max(window.innerWidth, (window.innerHeight * 16) / 9) / FRAME_W;
+  const kmPerPx = KM_PER_FRAME_PX / (view.k * stagePx);
+  const km = SCALE_STEPS.filter((s) => s / kmPerPx <= 190).pop() ?? SCALE_STEPS[0];
 
   return (
     <>
@@ -145,13 +195,14 @@ export default function IndiaMap({ geo, states, onPickCity }) {
             height={FRAME_H}
           />
           <path className="outside" d={`M0 0H${FRAME_W}V${FRAME_H}H0Z ${outline.d}`} fillRule="evenodd" />
+          <path className={zoomed ? "graticule on" : "graticule"} d={GRID} />
           {pieces.map((s) => (
             <path
               key={s.name}
               d={s.d}
               fillRule="evenodd"
               vectorEffect="non-scaling-stroke"
-              className={classFor(s, tip?.state || zoomed)}
+              className={classFor(s, hoveredState, zoomed)}
               data-hover={s.ours && !zoomed ? "" : undefined}
               onMouseMove={s.ours && !zoomed ? (e) => showState(s.ours, e.clientX, e.clientY) : undefined}
               onMouseLeave={!zoomed ? () => setTip(null) : undefined}
@@ -190,12 +241,11 @@ export default function IndiaMap({ geo, states, onPickCity }) {
             style={place(...SPOTS[c.name])}
             data-hover=""
             aria-label={`Pick ${c.name}`}
-            aria-pressed={picked === c.name}
             onMouseEnter={(e) => showCity(c, e.currentTarget)}
             onMouseLeave={() => setTip(null)}
             onFocus={(e) => showCity(c, e.currentTarget)}
             onBlur={() => setTip(null)}
-            onClick={() => pick(c)}
+            onClick={() => dive(c)}
           >
             <span className="pin-dot" />
             <span className="pin-label">{c.name}</span>
@@ -211,24 +261,31 @@ export default function IndiaMap({ geo, states, onPickCity }) {
           document.body,
         )}
 
-      {picked && createPortal(<div style={BADGE_STYLE}>✓ {picked} selected</div>, document.body)}
+      {zoomed &&
+        createPortal(
+          <div className={focus ? "zoom-hud diving" : "zoom-hud"}>
+            <div className="hud-scale">
+              {km} km
+              <i style={{ width: km / kmPerPx }} />
+            </div>
+          </div>,
+          document.body,
+        )}
 
-      {tip &&
+      {card &&
         createPortal(
           <div
-            className={tip.y < 240 ? "city-tab below" : "city-tab"}
+            className={tip.y < 300 ? "city-tab below" : "city-tab"}
             style={{ left: clamp(tip.x, 120, window.innerWidth - 120), top: tip.y }}
           >
-            {tip.city && (
-              <img
-                key={tip.city.name}
-                src={photoFor(tip.city.name)}
-                alt=""
-                onError={(e) => (e.currentTarget.style.display = "none")}
-              />
-            )}
-            <h3>{tip.city ? tip.city.name : tip.state}</h3>
-            <p>{tip.city ? (picked === tip.city.name ? "Selected" : "Click to pick") : "Click to explore"}</p>
+            <img
+              key={card.photo}
+              src={photoFor(card.photo || "")}
+              alt=""
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+            <h3>{card.title}</h3>
+            <p>{card.note}</p>
           </div>,
           document.body,
         )}

@@ -7,7 +7,7 @@ const BASE = {
 };
 
 export default function ModeBadge() {
-  const [mode, setMode] = useState(null); // "live", "practice" or "down"
+  const [mode, setMode] = useState(null); // "live", "down", or null (nothing to show)
 
   useEffect(() => {
     let stop = false;
@@ -15,7 +15,7 @@ export default function ModeBadge() {
       try {
         const h = await (await fetch(`${API}/health`)).json();
         if (stop) return;
-        if (h.llm_provider === "mock") setMode("practice");
+        if (h.llm_provider === "mock") setMode(null);
         else setMode(h.llm_calls?.offline ? "down" : "live");
       } catch {
         if (!stop) setMode(null);
@@ -30,11 +30,7 @@ export default function ModeBadge() {
   }, []);
 
   if (!mode) return null;
-  const text = {
-    live: "● Live AI",
-    practice: "○ Practice mode (scripted sellers)",
-    down: "! AI unavailable, using practice mode",
-  }[mode];
-  const colour = { live: "#8fe3a5", practice: "#f5c451", down: "#ff8a80" }[mode];
+  const text = { live: "● Live AI", down: "! AI unavailable, using backup answers" }[mode];
+  const colour = { live: "#8fe3a5", down: "#ff8a80" }[mode];
   return <div style={{ ...BASE, color: colour }}>{text}</div>;
 }

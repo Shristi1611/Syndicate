@@ -1,0 +1,132 @@
+/* Picking a city. The camera flies down a long blue lane past flat screens, one for every city, and
+   stops in front of the city you picked. Then that card turns into particles that scatter into space. */
+
+.fly {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: #02030a;
+  animation: flyShow 0.2s ease both;
+}
+/* While the particles scatter, the lane and the dark backdrop fade, revealing the trip screen. */
+.fly.leaving {
+  animation: flyHide 0.9s ease 0.35s forwards;
+  pointer-events: none;
+}
+@keyframes flyShow { from { opacity: 0; } }
+@keyframes flyHide { to { opacity: 0; } }
+
+/* A soft dark edge over the whole window. */
+.fly::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 50%, rgba(2, 3, 10, 0.85) 100%);
+}
+
+/* The scene is drawn on a 1920 x 1080 screen, then shrunk to fit the window. */
+.fly-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  perspective: 900px;
+  perspective-origin: 50% 30%; /* where the lane meets the horizon */
+}
+
+.fly-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* Starts fast, so there is no waiting, and eases to a stop in front of the card. */
+  animation: flyForward 3.6s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+@keyframes flyForward {
+  from { transform: translateZ(0); }
+  to { transform: translateZ(var(--travel)); }
+}
+
+/* The lane and the flat screens lie on the floor and run away from the camera. */
+.fly-lane,
+.fly-slab,
+.fly-gate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.fly-lane,
+.fly-slab { transform-origin: 50% 100%; }
+
+.fly-lane {
+  background:
+    linear-gradient(to right, transparent calc(50% - 7px), rgba(170, 195, 255, 0.9) calc(50% - 7px) calc(50% + 7px), transparent calc(50% + 7px)),
+    linear-gradient(to bottom, #040a58 0%, #0f27e0 100%);
+  box-shadow: inset 0 0 0 6px rgba(150, 180, 255, 0.5);
+}
+.fly-lane::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 8px);
+  width: 16px;
+  background: repeating-linear-gradient(to bottom, transparent 0 170px, #0f27e0 170px 420px);
+}
+
+/* The face of a card: city art, a number and the name. */
+.fly-face {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 32px;
+  color: #fff;
+  background-color: #1b2a8a;
+  background-size: cover;
+  background-position: center;
+  border: 8px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 120px rgba(120, 150, 255, 0.5);
+}
+.fly-face small,
+.fly-face b { text-shadow: 0 2px 22px rgba(0, 0, 0, 0.85); }
+.fly-face small {
+  font-size: 22px;
+  letter-spacing: 0.3em;
+}
+.fly-face b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 130px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.fly-face.gate { padding: 34px 44px; }
+.fly-face.gate b { font-size: 170px; }
+
+.fly-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5vh;
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 239, 0.8);
+  z-index: 2;
+}
+
+/* The particles are drawn on a canvas covering the whole window, above everything else. */
+.finale-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}

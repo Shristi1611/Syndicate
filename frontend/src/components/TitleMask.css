@@ -1,0 +1,84 @@
+/* The title: thick capitals. Each letter plays a slideshow of art from one state, panning slowly. */
+.screen .wordmark {
+  z-index: 2;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(64px, 15vw, 240px);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+/* The four slides of a letter lie on top of each other. */
+.screen .wordmark .letter {
+  display: inline-grid;
+  margin-right: 0.05em;
+  filter: drop-shadow(0 0 16px rgba(0, 0, 0, 0.6)); /* lifts the letters off the Earth */
+}
+.screen .wordmark .slide {
+  grid-area: 1 / 1;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+  /* The art first. The soft purple underneath shows only if a picture is missing. */
+  background:
+    var(--art, linear-gradient(transparent, transparent)),
+    linear-gradient(135deg, #2a2f55, #7a3cff);
+  background-size: auto 200%, 100% 100%;
+  background-position: 0% 30%, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+  /* 4 slides x 4 seconds = 16 seconds. Each slide fades in, holds, and fades out as the next arrives. */
+  animation: slideShow 16s linear infinite;
+}
+@keyframes slideShow {
+  0% { opacity: 0; background-position: 0% 30%, 0 0; }
+  4% { opacity: 1; }
+  25% { opacity: 1; }
+  30% { opacity: 0; background-position: 100% 70%, 0 0; }
+  100% { opacity: 0; background-position: 100% 70%, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen .wordmark .slide { animation: none; }
+  .screen .wordmark .slide:first-child { opacity: 1; }
+}
+
+/* A soft dark band behind the title, so the Earth sits back. It fades as you scroll. */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 27% at 50% 50%, rgba(0, 0, 0, 0.68), transparent 100%);
+}
+@supports (animation-timeline: scroll()) {
+  .screen::before {
+    animation: dimOut linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 60vh;
+  }
+}
+@keyframes dimOut { to { opacity: 0; } }
+
+/* The line under the title. */
+.screen .tagline {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(32px, 7.5vw, 120px) + 16px);
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+  padding-left: 0.34em;
+  font-size: clamp(9px, 0.95vw, 13px);
+  font-weight: 300;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(244, 242, 239, 0.85);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}

@@ -12,7 +12,7 @@ const TASKS = [
   ["personas", "/personas"],
 ];
 const TOTAL = TASKS.length + 1; // plus the fonts
-const MIN_HOLD_MS = 1150; // never flash past
+const MIN_HOLD_MS = 900; // never flash past
 const FADE_MS = 650;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -65,10 +65,6 @@ export default function Splash({ onDone }) {
 
   return (
     <div className={leaving ? "splash out" : "splash"} role="status" aria-live="polite">
-      <div className="splash-mark">
-        Synd<em>icate</em>
-      </div>
-
       <div className="splash-bar" aria-hidden="true">
         <s style={{ transform: `scaleX(${loaded / TOTAL})` }} />
       </div>

@@ -1,0 +1,143 @@
+/* ------------------------------------------------------------ loading line on the first page */
+div.splash { background: transparent; align-content: start; padding-top: 6vh; }
+div.splash .splash-tag { display: none; }
+div.splash .splash-error { padding: 14px 18px; border-radius: 12px; background: rgba(0, 0, 0, 0.75); }
+
+/* ------------------------------------------------------------------- the title, centred */
+.screen .wordmark { text-align: center; }
+.screen .wordmark::after { padding-left: 0.34em; text-align: center; }
+
+/* ------------------------------------------------------------------ the map, when zoomed */
+.zoom-layer { transition: transform 1.4s cubic-bezier(0.65, 0, 0.2, 1); }
+.map-pin { transition: left 1.4s cubic-bezier(0.65, 0, 0.2, 1), top 1.4s cubic-bezier(0.65, 0, 0.2, 1); }
+.city-pin { animation: pinIn 0.6s ease 0.9s backwards; }
+@keyframes pinIn { from { opacity: 0; } }
+
+.india-svg .state.dim,
+.india-svg .state.ours.dim { fill: rgba(3, 8, 20, 0.5); stroke: rgba(255, 255, 255, 0.18); }
+.india-svg .state.ours.chosen { fill: transparent; stroke: #fff; stroke-width: 1.6px; }
+
+.graticule {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease 0.4s;
+}
+.graticule.on { opacity: 1; }
+
+/* ---------------------------------------------------------------- hover caption (India view) */
+.state-caption {
+  position: fixed;
+  z-index: 45;
+  left: clamp(24px, 5vw, 80px);
+  bottom: clamp(40px, 10vh, 110px);
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  animation: nameIn 0.4s var(--ease) both;
+}
+.state-caption small,
+.state-caption p {
+  display: block;
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.state-caption h2 {
+  margin: 4px 0 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(48px, 6.5vw, 96px);
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------- zoomed view: title, cities, scale */
+.zoom-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: hudIn 0.8s ease 0.7s backwards;
+  transition: opacity 0.5s ease;
+}
+.zoom-hud.diving { opacity: 0; }
+.zoom-hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 80% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.6) 100%);
+}
+@keyframes hudIn { from { opacity: 0; } }
+
+.hud-title {
+  position: absolute;
+  left: clamp(24px, 5vw, 80px);
+  bottom: clamp(40px, 9vh, 100px);
+  max-width: 420px;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+}
+.hud-title small {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hud-title h2 {
+  margin: 4px 0 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(52px, 7.5vw, 112px);
+  line-height: 1;
+}
+.hud-coords {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.7);
+}
+.hud-title ul { margin: 22px 0 0; padding: 0; list-style: none; }
+.hud-title li + li { border-top: 1px solid rgba(255, 255, 255, 0.18); }
+.hud-title li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 11px 0;
+  text-align: left;
+  pointer-events: auto;
+  transition: transform 0.25s var(--ease);
+}
+.hud-title li button:hover { transform: translateX(8px); }
+.hud-title .city-name { font-family: var(--serif); font-size: 22px; color: #fff; }
+.hud-title .city-tag { font-size: 12px; color: rgba(244, 242, 239, 0.7); }
+
+.hud-scale {
+  position: absolute;
+  right: clamp(24px, 4vw, 64px);
+  bottom: clamp(30px, 6vh, 60px);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+.hud-scale i {
+  display: block;
+  height: 6px;
+  margin: 6px 0 0 auto;
+  border: 1px solid #fff;
+  border-top: 0;
+}
+
+/* ----------------------------------------------------------- the trip screen fades in */
+.trip { animation: tripIn 0.7s ease both; }
+@keyframes tripIn { from { opacity: 0; } }

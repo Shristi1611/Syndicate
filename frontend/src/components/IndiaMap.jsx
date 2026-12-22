@@ -16,7 +16,7 @@ const SPOTS = {
 };
 
 const DIVE_K = 6; // how close the camera gets when you pick a city
-const PICK_DELAY_MS = 150; // how soon the trip journey starts after you click a city. Smaller is quicker.
+const PICK_DELAY_MS = 0; // how soon the trip journey starts after you click a city. 0 is at once.
 const KM_PER_FRAME_PX = 6371 / 1595.31; // the Earth's radius in km over its radius in picture pixels
 const SCALE_STEPS = [10, 25, 50, 100, 200, 500];
 
@@ -137,17 +137,15 @@ export default function IndiaMap({ geo, states, onPickCity }) {
     setTip(null);
   }
 
-  // Picking a city: the camera starts diving, and the journey to the trip screen begins at once.
+  // Picking a city: the journey to the trip screen begins on the same click, with no wait.
   function dive(city) {
     if (focus) return;
     setPicked(city.name);
     setFocus(city.name);
     setTip(null);
     const from = zoomed;
-    timers.current.push(
-      setTimeout(() => onPickCity?.({ ...city, state: from }), PICK_DELAY_MS),
-      setTimeout(() => setFocus(null), 2200),
-    );
+    onPickCity?.({ ...city, state: from });
+    timers.current.push(setTimeout(() => setFocus(null), 2200));
   }
 
   const centre = (el) => {

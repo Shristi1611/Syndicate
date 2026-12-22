@@ -1,0 +1,17 @@
+/* The moment the tunnel appears, the map underneath stops animating and stops being drawn,
+   so it cannot slow the tunnel down. */
+body:has(.fly) .journey { visibility: hidden; }
+body:has(.fly) .zoom-layer,
+body:has(.fly) .map-pin { transition: none !important; }
+
+/* The dark backdrop is on screen the instant you click, with no fade. */
+.fly:not(.leaving) { animation: none; }
+
+/* The heavy 3D tunnel is switched on a split second later, so any freeze happens behind the
+   backdrop, not before it. The flight starts once the tunnel is on. */
+.fly-scene {
+  visibility: hidden;
+  animation: sceneOn 0.01s linear 0.07s forwards;
+}
+@keyframes sceneOn { to { visibility: visible; } }
+.fly-track { animation-delay: 0.1s; }

@@ -8,6 +8,7 @@ import Orbit from "./components/Orbit.jsx";
 import Splash from "./components/Splash.jsx";
 import TripScreen from "./components/TripScreen.jsx";
 import "./App.css";
+import "./Instant.css";
 
 // How long each part of the journey lasts, in milliseconds. Make these smaller for a quicker trip.
 const FLY_MS = 3900;   // the camera flies down the lane and stops in front of the card
@@ -28,12 +29,35 @@ export default function App() {
     setStage(null);
   }
 
-  // Load the art for the tunnel in the background, so nothing pops in late when you pick a city.
+  // Remember the moment of every click, for the stopwatch below.
+  useEffect(() => {
+    const note = () => {
+      window.__downAt = performance.now();
+    };
+    document.addEventListener("pointerdown", note, true);
+    return () => document.removeEventListener("pointerdown", note, true);
+  }, []);
+
+  // The stopwatch: how long from your click until the tunnel is on screen. Look in the browser console.
+  useEffect(() => {
+    if (stage !== "fly") return;
+    const t0 = window.__downAt ?? performance.now();
+    const mounted = Math.round(performance.now() - t0);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        // eslint-disable-next-line no-console
+        console.log(`[syndicate] click to tunnel started: ${mounted} ms, to first painted frame: ${Math.round(performance.now() - t0)} ms`);
+      }),
+    );
+  }, [stage]);
+
+  // Load and decode the art for the tunnel in the background, so nothing pops in late when you pick a city.
   useEffect(() => {
     if (!data) return;
     CITIES.forEach((name) => {
       const img = new Image();
       img.src = `/art/${name.toLowerCase()}.jpg`;
+      img.decode?.().catch(() => {});
     });
   }, [data]);
 

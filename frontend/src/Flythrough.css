@@ -42,8 +42,8 @@
   inset: 0;
   transform-style: preserve-3d;
   will-change: transform;
-  /* Starts fast, so there is no waiting, and eases to a stop in front of the card. */
-  animation: flyForward 3.6s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+  /* The length comes from FLY_SECONDS in Flythrough.jsx. A smooth ease: no crawl at the start, a gentle stop at the end. */
+  animation: flyForward 7s cubic-bezier(0.3, 0.05, 0.2, 1) both;
 }
 @keyframes flyForward {
   from { transform: translateZ(0); }

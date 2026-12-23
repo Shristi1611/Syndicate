@@ -1,3 +1,10 @@
+/* While the journey to the trip screen plays, everything underneath is dark, so nothing white
+   can ever show through. */
+html:has(.fly),
+html:has(.orbit),
+body:has(.fly),
+body:has(.orbit) { background: #02030a; }
+
 /* The moment the tunnel appears, the map underneath stops animating and stops being drawn,
    so it cannot slow the tunnel down. */
 body:has(.fly) .journey { visibility: hidden; }

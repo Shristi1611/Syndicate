@@ -7,6 +7,9 @@ export const CITIES = [
   "Mumbai", "Goa", "Varanasi", "Kolkata", "Darjeeling", "Kerala", "Andaman", "Meghalaya",
 ];
 
+// How long the camera flight takes, in seconds. Bigger is slower. App.jsx reads this too.
+export const FLY_SECONDS = 7;
+
 // The scene is designed on a 1920 x 1080 screen, then scaled to fit your window.
 const DESIGN_W = 1920;
 const DESIGN_H = 1080;
@@ -49,7 +52,7 @@ export default function Flythrough({ city, leaving }) {
   return (
     <div className={leaving ? "fly leaving" : "fly"} aria-hidden="true">
       <div className="fly-scene" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <div className="fly-track" style={{ "--travel": `${travel}px` }}>
+        <div className="fly-track" style={{ "--travel": `${travel}px`, animationDuration: `${FLY_SECONDS}s` }}>
           <div
             className="fly-lane"
             style={{
@@ -148,23 +151,34 @@ function program(gl) {
 }
 
 export function Finale({ city }) {
-  const canvasRef = useRef(null);
+  const holderRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    // A fresh canvas every time this runs. (In development React runs effects twice, and a canvas
+    // whose graphics context was closed cannot be used again.)
+    const holder = holderRef.current;
+    const canvas = document.createElement("canvas");
+    canvas.className = "finale-canvas";
+    holder.appendChild(canvas);
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = window.innerWidth;
     const H = window.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false });
-    if (!gl) return undefined; // no WebGL: the card simply fades out with the tunnel
-
-    const prog = program(gl);
-    if (!prog) return undefined;
 
     let frame = 0;
     let cancelled = false;
+    const cleanup = () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      canvas.remove();
+    };
+
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false });
+    const prog = gl ? program(gl) : null;
+    if (!gl || !prog) return cleanup; // no WebGL: the card simply fades out with the tunnel
+
     const s = fit();
     const cw = Math.round(GATE_W * s);
     const ch = Math.round(GATE_H * s);
@@ -205,9 +219,8 @@ export function Finale({ city }) {
       // One particle for each small square of the card. Each flies outward from the middle of the card.
       const cols = Math.floor(cw / STEP);
       const rows = Math.floor(ch / STEP);
-      const count = cols * rows;
       const FLOATS = 11;
-      const data = new Float32Array(count * FLOATS);
+      const data = new Float32Array(cols * rows * FLOATS);
       const cx = cw / 2;
       const cy = ch / 2;
       const maxDist = Math.hypot(cx, cy);
@@ -291,12 +304,8 @@ export function Finale({ city }) {
     img.onerror = () => start(null);
     img.src = artUrl(city.name);
 
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    };
+    return cleanup;
   }, [city.name]);
 
-  return <canvas ref={canvasRef} className="finale-canvas" aria-hidden="true" />;
+  return <div ref={holderRef} aria-hidden="true" />;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import Flythrough, { CITIES, Finale } from "./components/Flythrough.jsx";
+import Flythrough, { CITIES, FLY_SECONDS, Finale } from "./components/Flythrough.jsx";
 import Hero from "./components/Hero.jsx";
 import MarketSwitch from "./components/MarketSwitch.jsx";
 import ModeBadge from "./components/ModeBadge.jsx";
@@ -10,9 +10,9 @@ import TripScreen from "./components/TripScreen.jsx";
 import "./App.css";
 import "./Instant.css";
 
-// How long each part of the journey lasts, in milliseconds. Make these smaller for a quicker trip.
-const FLY_MS = 3900;   // the camera flies down the lane and stops in front of the card
-const BREAK_MS = 2700; // the card turns to particles and scatters while the trip screen builds up
+// How long each part of the journey lasts, in milliseconds.
+const FLY_MS = FLY_SECONDS * 1000 + 700; // the flight, plus a short hold on the card
+const BREAK_MS = 2700;                   // the card turns to particles while the trip screen builds up
 
 export default function App() {
   const [data, setData] = useState(null);

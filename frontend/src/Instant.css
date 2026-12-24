@@ -22,3 +22,34 @@ body:has(.fly) .map-pin { transition: none !important; }
 }
 @keyframes sceneOn { to { visibility: visible; } }
 .fly-track { animation-delay: 0.1s; }
+
+/* The lane is near-black with thin white lines, so the art on the slabs carries the colour. */
+.fly .fly-lane {
+  background:
+    linear-gradient(to right, transparent calc(50% - 7px), rgba(255, 255, 255, 0.85) calc(50% - 7px) calc(50% + 7px), transparent calc(50% + 7px)),
+    #0b0d16;
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.35);
+}
+.fly .fly-lane::before {
+  background: repeating-linear-gradient(to bottom, transparent 0 170px, #0b0d16 170px 420px);
+}
+
+/* The Map button: bigger, bordered, and always on top of the page. */
+.trip .trip-back {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: block;
+  width: max-content;
+  margin: 0 auto 10px;
+  padding: 12px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: #05070d;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.trip .trip-back:hover { background: #fff; color: #05070d; }

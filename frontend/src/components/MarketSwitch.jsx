@@ -7,10 +7,11 @@ const MODES = [
   { id: "surge", label: "Busy" },
 ];
 
+// Inside the black area of the trip screen, top right, in line with the Map button.
 const box = {
-  position: "fixed", right: 24, bottom: 24, zIndex: 90, display: "flex", gap: 6,
-  alignItems: "center", padding: 8, borderRadius: 999, background: "#111726",
-  border: "1px solid #333c52", color: "#f4f2ef",
+  position: "fixed", top: 86, right: 90, zIndex: 90, display: "flex", gap: 0, alignItems: "stretch",
+  border: "1px solid rgba(255, 255, 255, 0.4)", background: "#05070d", color: "#f4f2ef",
+  fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase",
 };
 
 export default function MarketSwitch({ city }) {
@@ -46,18 +47,19 @@ export default function MarketSwitch({ city }) {
 
   return (
     <div style={box}>
+      <span style={{ padding: "10px 14px", opacity: 0.6, borderRight: "1px solid rgba(255,255,255,0.25)" }}>Market</span>
       {MODES.map((m) => (
         <button key={m.label} type="button" data-hover="" aria-pressed={mode === m.id}
           onClick={() => choose(m.id)}
           style={{
-            padding: "8px 16px", borderRadius: 999,
-            background: mode === m.id ? "#f5c451" : "transparent",
-            color: mode === m.id ? "#111" : "#f4f2ef",
+            padding: "10px 16px", borderRadius: 0, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase",
+            background: mode === m.id ? "#fff" : "transparent",
+            color: mode === m.id ? "#05070d" : "#f4f2ef",
           }}>
           {m.label}
         </button>
       ))}
-      {error && <small style={{ color: "#ff8a80", maxWidth: 240 }}>{error}</small>}
+      {error && <small style={{ color: "#ff9a9a", maxWidth: 220, padding: "10px 12px" }}>{error}</small>}
     </div>
   );
 }
